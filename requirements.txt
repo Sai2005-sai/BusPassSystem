@@ -3,3 +3,4 @@ qrcode
 Pillow
 reportlab
 email-validator
+gunicorn

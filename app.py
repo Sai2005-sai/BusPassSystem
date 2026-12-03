@@ -15,18 +15,40 @@ from reportlab.lib import colors
 import smtplib
 from email.message import EmailMessage
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 app = Flask(__name__)
-app.secret_key = 'supersecretkey'
+app.secret_key = os.environ.get('SECRET_KEY', 'supersecretkey')
 
-UPLOAD_FOLDER = 'static/uploads'
-if not os.path.exists(UPLOAD_FOLDER):
-    os.makedirs(UPLOAD_FOLDER)
+UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-DATABASE = 'buspass.db'
+DATABASE = os.path.join(BASE_DIR, 'buspass.db')
 
 
 def connect_db():
     return sqlite3.connect(DATABASE)
+
+
+def init_db():
+    """Ensure the passes table exists without altering existing data."""
+    conn = connect_db()
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS passes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            idproof TEXT NOT NULL,
+            email TEXT NOT NULL,
+            passtype TEXT NOT NULL,
+            photo TEXT NOT NULL,
+            status TEXT DEFAULT 'Pending'
+        )
+    ''')
+    conn.commit()
+    conn.close()
+
+
+init_db()
 
 
 def _get_local_ip():
@@ -85,7 +107,7 @@ def _build_pass_pdf(p):
     c.setFillColor(colors.HexColor('#38BDF8'))
     c.rect(0, height - 77, width, 3, fill=1, stroke=0)
 
-    logo_path = os.path.join('static', 'images', 'logo.png')
+    logo_path = os.path.join(BASE_DIR, 'static', 'images', 'logo.png')
     if os.path.exists(logo_path):
         try:
             c.drawImage(ImageReader(logo_path), 44, height - 56, width=36, height=36, mask='auto')
@@ -521,4 +543,6 @@ def send_confirmation_email(to_email):
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    port = int(os.environ.get('PORT', 5000))
+    debug_mode = os.environ.get('FLASK_DEBUG', 'true').lower() == 'true'
+    app.run(host='0.0.0.0', port=port, debug=debug_mode)
