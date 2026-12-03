@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Bus Pass Portal — Digital Transit Pass{% endblock %}
+
+{% block content %}
+<section class="glass-card" style="text-align: center;">
+  <div class="hero-badge">
+    <span class="pulse-dot"></span>
+    <span>Smart Digital Transit • 5-Year Validity</span>
+  </div>
+
+  <h1 class="hero-title">Seamless Digital Bus Pass Management</h1>
+  <p class="hero-subtitle">
+    Apply online in seconds, get instant approval notifications, and carry a QR-verified transit pass ready for PDF download.
+  </p>
+
+  <div class="btn-row">
+    <a class="btn btn-primary" href="{{ url_for('register') }}">Apply for Pass</a>
+    <a class="btn btn-glass" href="{{ url_for('check') }}">Check Status &amp; Download</a>
+    <a class="btn btn-glass" href="{{ url_for('login') }}">Admin Portal</a>
+  </div>
+
+  <div class="feature-grid" style="text-align: left;">
+    <div class="feature-tile">
+      <div class="feature-icon">⚡</div>
+      <h3>100% Online Flow</h3>
+      <p>Submit your details, upload your photo, and pick Student, Employee, or General pass categories.</p>
+    </div>
+    <div class="feature-tile">
+      <div class="feature-icon">✉️</div>
+      <h3>Instant Email Alerts</h3>
+      <p>Automatic email notification the moment an administrator approves your pass application.</p>
+    </div>
+    <div class="feature-tile">
+      <div class="feature-icon">🛡️</div>
+      <h3>QR Verification</h3>
+      <p>Every approved pass embeds a unique scannable QR payload for fast boarding verification.</p>
+    </div>
+    <div class="feature-tile">
+      <div class="feature-icon">🪪</div>
+      <h3>Print-Ready Smart PDF</h3>
+      <p>Download a crisp, wallet-sized transit card layout with your photo and verification code.</p>
+    </div>
+  </div>
+
+  <div class="info-strip">
+    <span>📞 Support: support@buspassportal.com &nbsp;|&nbsp; +91-9876543210</span>
+    <span>🚌 Metro &amp; City Transit Authority</span>
+  </div>
+</section>
+{% endblock %}

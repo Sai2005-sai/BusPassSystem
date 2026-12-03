@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Check Pass Status{% endblock %}
+{% block shell_class %}page-shell-narrow{% endblock %}
+
+{% block content %}
+<section class="glass-card">
+  <h2 class="section-heading">Check Pass Status</h2>
+  <p class="section-sub">Enter your registered name and ID proof number to view and download your approved pass.</p>
+
+  {% if error %}
+  <div class="alert-error">⚠️ {{ error }}</div>
+  {% endif %}
+
+  <form method="POST" class="form-grid">
+    <div class="field-group">
+      <label class="field-label" for="name">Full Name</label>
+      <input id="name" class="glass-input" name="name" placeholder="Enter your full name" required>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="idproof">ID Proof Number</label>
+      <input id="idproof" class="glass-input" name="idproof" placeholder="Enter your ID proof number" required>
+    </div>
+
+    <button class="btn btn-primary btn-full" type="submit">Verify &amp; View Pass</button>
+  </form>
+</section>
+{% endblock %}

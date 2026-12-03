@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+{% set ns = namespace(approved=0, pending=0) %}
+{% for row in applicants %}
+  {% if row[6] == 'Approved' %}
+    {% set ns.approved = ns.approved + 1 %}
+  {% else %}
+    {% set ns.pending = ns.pending + 1 %}
+  {% endif %}
+{% endfor %}
+
+<section class="glass-card">
+  <div class="admin-header">
+    <div>
+      <h2 style="font-size: 1.7rem;">Admin Dashboard</h2>
+      <p style="color: var(--text-muted); font-size: 0.92rem;">Review applicant photos, verify details, and issue instant digital passes.</p>
+    </div>
+    <a class="btn btn-glass" href="{{ url_for('logout') }}">Sign Out</a>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Total Applications</span>
+      <strong>{{ applicants|length }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Approved Passes</span>
+      <strong style="color: #6ee7b7;">{{ ns.approved }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Pending Review</span>
+      <strong style="color: #fcd34d;">{{ ns.pending }}</strong>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="searchInput" class="glass-input" placeholder="Search by name, email, or ID...">
+    <div class="filter-pills">
+      <button type="button" class="filter-pill active" data-filter="all">All</button>
+      <button type="button" class="filter-pill" data-filter="Pending">Pending</button>
+      <button type="button" class="filter-pill" data-filter="Approved">Approved</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="glass-table" id="applicantsTable">
+      <thead>
+        <tr>
+          <th>Pass ID</th>
+          <th>Applicant</th>
+          <th>ID Proof</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in applicants %}
+        <tr data-status="{{ row[6] }}" data-search="{{ row[0] }} {{ row[1]|lower }} {{ row[2]|lower }} {{ row[3]|lower }} {{ row[4]|lower }}">
+          <td>#BP-{{ '%04d'|format(row[0]) }}</td>
+          <td>
+            <div class="applicant-cell">
+              <img class="applicant-avatar" src="{{ url_for('static', filename='uploads/' + row[5]) }}" alt="{{ row[1] }}">
+              <div>
+                <div style="font-weight: 600; color: #fff;">{{ row[1] }}</div>
+                <div style="font-size: 0.78rem; color: var(--text-soft);">{{ row[3] }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ row[2] }}</td>
+          <td><span class="type-badge">{{ row[4] }}</span></td>
+          <td>
+            {% if row[6] == 'Approved' %}
+              <span class="status-pill status-approved">● Approved</span>
+            {% else %}
+              <span class="status-pill status-pending">● {{ row[6] }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if row[6] != 'Approved' %}
+              <a href="{{ url_for('approve', id=row[0]) }}" class="btn btn-success">Approve Pass</a>
+            {% else %}
+              <a href="{{ url_for('download', id=row[0]) }}" class="btn btn-glass" style="padding: 7px 14px; font-size: 0.8rem;">Download PDF</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">No applications submitted yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const searchInput = document.getElementById('searchInput');
+  const filterPills = document.querySelectorAll('.filter-pill');
+  const rows = document.querySelectorAll('#applicantsTable tbody tr[data-status]');
+  let activeFilter = 'all';
+
+  function applyFilters() {
+    const query = searchInput.value.trim().toLowerCase();
+    rows.forEach((row) => {
+      const matchesStatus = activeFilter === 'all' || row.dataset.status === activeFilter;
+      const matchesText = row.dataset.search.includes(query);
+      row.style.display = (matchesStatus && matchesText) ? '' : 'none';
+    });
+  }
+
+  searchInput.addEventListener('input', applyFilters);
+  filterPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      filterPills.forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeFilter = pill.dataset.filter;
+      applyFilters();
+    });
+  });
+</script>
+{% endblock %}

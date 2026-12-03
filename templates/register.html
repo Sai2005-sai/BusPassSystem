@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Apply for Bus Pass{% endblock %}
+{% block shell_class %}page-shell-narrow{% endblock %}
+
+{% block content %}
+<section class="glass-card">
+  <h2 class="section-heading">Apply for Bus Pass</h2>
+  <p class="section-sub">Fill in your details and upload a clear portrait photo for your digital transit card.</p>
+
+  <form method="POST" enctype="multipart/form-data" class="form-grid">
+    <div class="field-group">
+      <label class="field-label" for="name">Full Name</label>
+      <input id="name" class="glass-input" name="name" placeholder="e.g., Aarav Sharma" required>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="idproof">ID Proof Number</label>
+      <input id="idproof" class="glass-input" name="idproof" placeholder="Aadhaar / College ID / Employee ID" required>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="email">Email Address</label>
+      <input id="email" class="glass-input" type="email" name="email" placeholder="you@example.com" required>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="passtype">Pass Category</label>
+      <select id="passtype" class="glass-select" name="passtype">
+        <option value="Student">Student</option>
+        <option value="Employee">Employee</option>
+        <option value="General">General</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Passport Photo</label>
+      <label class="upload-box" for="photoInput">
+        <div class="upload-preview" id="photoPreview">📷</div>
+        <div class="upload-meta">
+          <strong id="photoTitle">Choose or drop your photo</strong>
+          <span id="photoHint">JPG, PNG or JPEG • Used on your pass &amp; PDF</span>
+        </div>
+        <input id="photoInput" type="file" name="photo" accept="image/*" required>
+      </label>
+    </div>
+
+    <button class="btn btn-primary btn-full" type="submit">Submit Application</button>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const photoInput = document.getElementById('photoInput');
+  const photoPreview = document.getElementById('photoPreview');
+  const photoTitle = document.getElementById('photoTitle');
+  const photoHint = document.getElementById('photoHint');
+
+  photoInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    photoTitle.textContent = file.name;
+    photoHint.textContent = `${(file.size / 1024).toFixed(1)} KB • Ready to upload`;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      photoPreview.innerHTML = `<img src="${ev.target.result}" alt="Preview">`;
+    };
+    reader.readAsDataURL(file);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Your Digital Bus Pass{% endblock %}
+
+{% block content %}
+<section class="glass-card" style="text-align: center;">
+  <h2 class="section-heading">Your Official Digital Bus Pass</h2>
+  <p class="section-sub">Hover over your card for a 3D holographic preview, or download the print-ready PDF pass below.</p>
+
+  <div class="pass-stage">
+    <div class="holo-card" id="holoCard" style="text-align: left;">
+      <div class="holo-glare" id="holoGlare"></div>
+
+      <div class="holo-top">
+        <div class="holo-brand">
+          <img src="{{ url_for('static', filename='images/logo.png') }}" alt="TransitPass">
+          <div>
+            <small>Metro Transit Authority</small>
+            <strong>Smart Bus Pass #BP-{{ '%04d'|format(p.id) }}</strong>
+          </div>
+        </div>
+        <span class="status-pill status-approved">● {{ p.status }}</span>
+      </div>
+
+      <div class="holo-body">
+        <img class="holo-photo" src="{{ url_for('static', filename='uploads/' + p.photo) }}" alt="{{ p.name }}">
+
+        <div class="holo-details">
+          <div class="holo-field">
+            <label>Passenger Name</label>
+            <span>{{ p.name }}</span>
+          </div>
+          <div class="holo-row">
+            <div class="holo-field">
+              <label>Pass Type</label>
+              <span>{{ p.passtype }}</span>
+            </div>
+            <div class="holo-field">
+              <label>Valid Till</label>
+              <span>{{ validity }}</span>
+            </div>
+          </div>
+          <div class="holo-field">
+            <label>ID Proof</label>
+            <span>{{ p.idproof }}</span>
+          </div>
+        </div>
+
+        <div class="holo-qr-box">
+          <img src="data:image/png;base64,{{ qr_b64 }}" alt="Pass QR Code">
+          <small>SCAN TO VERIFY</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <a class="btn btn-primary" href="{{ url_for('download', id=p.id) }}">📄 Download PDF</a>
+    <a class="btn btn-glass" href="{{ url_for('home') }}">Back to Home</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const card = document.getElementById('holoCard');
+  const glare = document.getElementById('holoGlare');
+
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const rx = ((y / rect.height) - 0.5) * -10;
+    const ry = ((x / rect.width) - 0.5) * 12;
+    card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(1.015)`;
+    glare.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+    glare.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+  });
+
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+  });
+</script>
+{% endblock %}

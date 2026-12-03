@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if p %}Verified Pass #BP-{{ '%04d'|format(p.id) }} — {{ p.name }}{% else %}Pass Not Found{% endif %}</title>
+  <style>
+    :root {
+      --bg-1: #060b18;
+      --bg-2: #0f172a;
+      --card: rgba(15, 23, 42, 0.86);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #6366f1;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.24), transparent 45%),
+        linear-gradient(155deg, var(--bg-1), var(--bg-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .verify-shell {
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(150deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .top-banner {
+      padding: 22px 22px 18px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent);
+    }
+
+    .seal-ring {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .seal-approved {
+      background: var(--green-soft);
+      border: 2px solid rgba(16, 185, 129, 0.65);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .seal-pending {
+      background: var(--amber-soft);
+      border: 2px solid rgba(245, 158, 11, 0.65);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.25);
+      color: #fcd34d;
+    }
+
+    .seal-invalid {
+      background: rgba(244, 63, 94, 0.16);
+      border: 2px solid rgba(244, 63, 94, 0.6);
+      color: #fda4af;
+    }
+
+    .approved-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .stamp-approved {
+      background: var(--green-soft);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .stamp-pending {
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    .top-banner h1 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .top-banner p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .card-content {
+      padding: 22px;
+    }
+
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 18px;
+    }
+
+    .profile-photo {
+      width: 82px;
+      height: 98px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid rgba(56, 189, 248, 0.6);
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .profile-meta small {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .profile-meta h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .profile-meta .pass-code {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.24);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      color: #c7d2fe;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .detail-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .detail-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-box label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .detail-box span {
+      display: block;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #fff;
+      word-break: break-word;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: center;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-ghost {
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 12px 18px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <main class="verify-shell">
+    {% if not p %}
+      <div class="top-banner">
+        <div class="seal-ring seal-invalid">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <h1>Pass Record Not Found</h1>
+        <p>This QR code does not match any active bus pass record.</p>
+      </div>
+      <div class="card-content">
+        <div class="actions">
+          <a class="btn btn-ghost" href="{{ url_for('home') }}">Go to Portal</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="top-banner">
+        {% if p.status == 'Approved' %}
+          <div class="seal-ring seal-approved">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="approved-stamp stamp-approved">✓ Approved Pass</div>
+          <h1>Official Bus Pass Verified</h1>
+        {% else %}
+          <div class="seal-ring seal-pending">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="approved-stamp stamp-pending">● {{ p.status }}</div>
+          <h1>Application {{ p.status }}</h1>
+        {% endif %}
+        <p>Metro Transit Authority • Digital Verification</p>
+      </div>
+
+      <div class="card-content">
+        <div class="profile-hero">
+          <img class="profile-photo" src="{{ url_for('static', filename='uploads/' + p.photo) }}" alt="{{ p.name }}">
+          <div class="profile-meta">
+            <small>Passenger</small>
+            <h2>{{ p.name }}</h2>
+            <span class="pass-code">#BP-{{ '%04d'|format(p.id) }}</span>
+          </div>
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-box">
+            <label>Pass Type</label>
+            <span>{{ p.passtype }}</span>
+          </div>
+          <div class="detail-box">
+            <label>Status</label>
+            <span style="color: {% if p.status == 'Approved' %}#6ee7b7{% else %}#fcd34d{% endif %};">{{ p.status }}</span>
+          </div>
+          <div class="detail-box">
+            <label>ID Proof Number</label>
+            <span>{{ p.idproof }}</span>
+          </div>
+          <div class="detail-box">
+            <label>Valid Till</label>
+            <span>{{ validity }}</span>
+          </div>
+          <div class="detail-box full">
+            <label>Registered Email</label>
+            <span>{{ p.email }}</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          {% if p.status == 'Approved' %}
+            <a class="btn btn-primary" href="{{ url_for('download', id=p.id) }}">📄 Download PDF</a>
+          {% endif %}
+          <a class="btn btn-ghost" href="{{ url_for('home') }}">Home</a>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Bus Pass Management System • Verified Record #BP-{{ '%04d'|format(p.id) }}
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Application Submitted{% endblock %}
+{% block shell_class %}page-shell-narrow{% endblock %}
+
+{% block content %}
+<section class="glass-card" style="text-align: center;">
+  <div class="success-orb">✓</div>
+  <h2 class="section-heading">Application Submitted!</h2>
+  <p class="section-sub">
+    Your bus pass request has been recorded. Once an administrator approves it, you will receive an email confirmation and can download your PDF pass anytime.
+  </p>
+
+  <div class="btn-row">
+    <a class="btn btn-primary" href="{{ url_for('check') }}">Check Pass Status</a>
+    <a class="btn btn-glass" href="{{ url_for('home') }}">Back to Home</a>
+  </div>
+</section>
+{% endblock %}
